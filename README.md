@@ -1,69 +1,103 @@
 # GlosPorts-Apps
 
-Two small apps for the goodluckOS handheld (GA36-MB), built with LÖVE 11.5:
+Apps and ports for the goodluckOS handheld (GA36-MB), vibecoded with Claude and built with LÖVE 11.5. This repo collects the projects I make this way.
 
-- **Calculator** — engineering calculator. Expressions with SI suffixes (`4.7k`, `10u`), `||` for parallel resistors, variables (`R1 = 10k`, saved between runs), and built-in circuit formulas (divider, LED resistor, RC/LC).
-- **Notebook** — plain-text notes with a gamepad-driven on-screen keyboard.
+## Projects
 
-Both use a shared on-screen keyboard (`shared/osk.lua`) and are controlled with the gamepad.
+| Project | What it does | Source |
+|---|---|---|
+| Calculator | Engineering calculator: SI suffixes (`4.7k`, `10u`), parallel resistors (`\|\|`), saved variables, circuit formulas | [`apps/calc`](apps/calc) |
+| Notebook | Plain-text notes with a gamepad on-screen keyboard | [`apps/notes`](apps/notes) |
+| Virtual Desktop | Windows 7-style desktop for the handheld ([details](#virtual-desktop)) | `virtual-desktop-port.zip` |
 
-> #V1.1
-> New
-> - Resistor tool: 4-band and 5-band color-code reader, plus an E12/E24 picker for the last result.
-> - Units tool: the last result in every readable SI prefix, plus dB helpers.
-> - Select (or F2) cycles through the calculator, resistor, and units pages.
-> - README rewritten for this version.
-> - Logic tests moved into `tests/test_logic.lua.`
-> Fixed
-> - The calculator crashed on its function-key row (bare strings in a keypad row). Fixed before the release.
-> - `ans` was saved one step late. Now it’s saved with the result.
-> - Values like 999.9999 are shown as `1000` instead of `1k`.
-> - The resistor tool’s 5-band header lost its “(Y to change)” hint due to an operator-precedence bug.
-> - The units tool printed `4.6e+15` and `inf` for values that don’t read cleanly. Those rows are now hidden.
-> Removed
-> - The single mixed keypad. It’s now two keypads, BASIC and ENGINEERING, switched with L and R. This was in the released version.
-> - Nothing else has been removed. Y still opens the formula list, and Tab still does too.
+Tested on goodluckOS V0.1.0.
+
+## How these were made
+
+I used the [openSEEK port](https://ga36.genserek.net/ports/openseek/) as a template: I asked Claude to study how it is packaged, then build new apps in the same layout (`.puppy` entry, `run.sh`, bundled LÖVE runtime).
+
+## Install
+
+These steps are for Calculator and Notebook. For Virtual Desktop, see [its section](#virtual-desktop).
+
+1. Download this repo (**Code > Download ZIP**) and unzip it on a PC.
+2. Copy the `.local` and `ports` folders into `/home/player` on the device.
+3. Make the files executable:
+   ```sh
+   cd /home/player/ports
+   chmod +x calc/run.sh calc/love notes/run.sh notes/love
+   ```
+4. Open the app from the **Ports** category.
 
 ## Controls
 
-| | Calculator | Notebook |
+| Button | Calculator | Notebook |
 |---|---|---|
-| D-pad | move on the active keypad | move over the keyboard / pick a note |
-| L / R | switch BASIC and ENGINEERING keypads | — |
-| A | press key / insert formula | press key / open note |
-| B | delete | delete |
-| X | clear | shift / new note |
-| Y | formula list | new line / delete note (twice) |
-| Start | evaluate | save and go back / quit from list |
+| D-pad | Move on keypad | Move on keyboard / pick a note |
+| L / R | Switch BASIC / ENGINEERING keypad | n/a |
+| A | Press key / insert formula | Press key / open note |
+| B | Delete | Delete |
+| X | Clear | Shift / new note |
+| Y | Formula list | New line / delete note (press twice) |
+| Start | Evaluate | Save and go back / quit from list |
 
-A physical keyboard works too.
+A physical keyboard also works.
 
-## Layout
+## Virtual Desktop
 
+A Windows 7-style desktop with draggable windows, a taskbar, a Start menu and a gamepad-driven pointer. The LÖVE runtime (armhf) is bundled.
+
+**Apps:** Image Viewer (full screen, 100% zoom), Wallpaper, Files, Settings (pointer speed, hidden files, theme, media folder) and Input Test. Images can be PNG, JPG, BMP or TGA, from `~/Pictures` by default.
+
+### Install
+
+```sh
+unzip virtual-desktop-port.zip -d /home/player
+cd /home/player/ports/virtual-desktop
+chmod +x run.sh love
 ```
-.local/share/applications/*.puppy   launcher entries (Ports category)
-.local/share/icons/*.png            launcher icons
-apps/calc, apps/notes               app sources (main.lua, conf.lua, eval.lua)
-shared/osk.lua                      on-screen keyboard
-ports/<app>/run.sh                  launcher script
-ports/<app>/<app>.love              built game (created by build.py)
-ports/<app>/love, lib/              LÖVE runtime for armhf, copied from the goodluckOS openSEEK port
-```
+
+Then open **virtual-desktop** from the **Ports** category.
+
+### Controls
+
+| Button | Action |
+|---|---|
+| Left stick | Move pointer |
+| A / B | Click or select / close |
+| Start / Select | Start menu / show hidden files |
+| D-pad | Browse the focused window, change settings |
+| Y | Full-screen preview (Image Viewer) |
+
+In full screen: **A** switches Fit/100%, **L1/R1** changes image, **Y** hides the info strip, **B** goes back. To close Input Test, hold **B** for 1.5 seconds.
+
+### Themes
+
+Classic Blue and Dark Slate are included. To make your own, copy a folder in `ports/virtual-desktop/themes/` and edit `theme.txt`; `themes/README.txt` lists every setting.
+
+If something fails, check `ports/virtual-desktop/run.log`.
 
 ## Build
 
 ```sh
-python3 make_icons.py   # optional: regenerate launcher icons
+python3 make_icons.py   # optional: regenerate icons
 python3 build.py        # writes ports/<app>/<app>.love
 ```
 
-The `love` runtime and `lib/` folders are not built here. Copy them from a LÖVE 11.5 armhf install (or from the openSEEK port) into each `ports/<app>/`.
+## Layout
 
-## Tests
+```
+apps/<app>/       source code
+shared/           on-screen keyboard used by both apps
+ports/<app>/      run.sh, .love file, LÖVE runtime (armhf) and libraries
+.local/share/     launcher entries and icons
+```
 
-The expression parser was checked against a set of cases with plain LuaJIT. The apps were run under LÖVE 11.5 with scripted input.
-Tested on GOODLUCKOS V0.1.0 run without problem.
+## Credits
 
-## Licence
+- [openSEEK](https://github.com/rincewindcz/openseek) by rincewindcz(https://github.com/rincewindcz) (MIT): packaging reference and source of the bundled `love` runtime and `lib/` folder.
+- [LÖVE](https://love2d.org/) (zlib license).
 
-App code: MIT (see `LICENSE`). The bundled LÖVE runtime is zlib-licensed, and the libraries in `lib/` carry their own licences in `lib/licenses/`.
+## License
+
+App code is MIT (see [`LICENSE`](LICENSE)). Bundled libraries keep their own licenses, listed in each `ports/<app>/lib/licenses/` (inside the zip for Virtual Desktop).
