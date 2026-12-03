@@ -95,7 +95,7 @@ ports/<app>/      run.sh, .love file, LÖVE runtime (armhf) and libraries
 
 ## Credits
 
-- [openSEEK](https://github.com/rincewindcz/openseek) by rincewindcz(https://github.com/rincewindcz) (MIT): packaging reference and source of the bundled `love` runtime and `lib/` folder.
+- [openSEEK](https://github.com/rincewindcz/openseek) by [rincewindcz](https://github.com/rincewindcz) (MIT): packaging reference and source of the bundled `love` runtime and `lib/` folder.
 - [LÖVE](https://love2d.org/) (zlib license).
 
 ## License
